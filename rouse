@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feliz Cumpleaños Amor</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap');
+
+:root{
+  --bg1:#ffe6f0;
+  --bg2:#fff0e6;
+  --accent:#ff4d91;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{height:100vh;overflow:hidden;background:linear-gradient(135deg,var(--bg1),var(--bg2));font-family:'Segoe UI',sans-serif;display:flex;justify-content:center;align-items:center;flex-direction:column;}
+h1{font-family:'Dancing Script', cursive;position:absolute;top:20px;width:100%;text-align:center;font-size:clamp(28px,5vw,54px);color:var(--accent);text-shadow:0 2px 8px rgba(255,77,145,0.5);}
+.subtext{font-family:'Dancing Script', cursive;position:absolute;top:80px;width:100%;text-align:center;font-size:clamp(16px,2.5vw,22px);color:#6b506f;opacity:0;}
+
+/* Pastel */
+.cake{position:relative;width:280px;display:flex;flex-direction:column-reverse;align-items:center;gap:4px;margin-top:120px;}
+.layer{opacity:0;transform:scale(0.5);transition:all 0.8s ease;border-radius:16px 16px 8px 8px;margin:0;}
+.plate{width:280px;height:20px;background:radial-gradient(circle at center,#ddd,#aaa);border-radius:50%;}
+.layer1{width:220px;height:70px;background:#ff9ccf;position:relative;}
+.layer2{width:180px;height:60px;background:#ffd3e8;position:relative;}
+.icing{width:190px;height:25px;background:#fff0f8;border-radius:50% 50% 40% 40%;position:relative;overflow:hidden;}
+.icing::before{content:'';position:absolute;width:50%;height:100%;background:#fff0f8;border-radius:50%;top:0;left:25%;animation:drip 2s infinite ease-in-out;}
+@keyframes drip{0%,100%{transform:scaleY(1);}50%{transform:scaleY(1.2);}}
+
+/* Vela y flama */
+.candle{width:16px;height:50px;background:repeating-linear-gradient(45deg,#ff4d91,#ff4d91 6px,#fff 6px,#fff 12px);border-radius:4px;margin:0 auto;position:relative;opacity:0;transform:scale(0.5);transition:all 0.8s ease;}
+.flame{width:22px;height:35px;background:radial-gradient(circle at center,#ffd86b 60%,#ff9c33 90%);border-radius:50%;position:absolute;top:-30px;left:45.5%;transform:translateX(-50%) scale(0.5);opacity:0;animation:flicker 0.15s infinite alternate;transition:all 0.8s ease;}
+@keyframes flicker{0%{transform:scale(1) translateY(0);}50%{transform:scale(1.15) translateY(-2px);}100%{transform:scale(1) translateY(0);}}
+
+/* Corazones flotantes */
+.hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.heart{position:absolute;animation:float linear forwards;opacity:0.8;transform-origin:center;}
+@keyframes float{0%{transform:translate(var(--xStart),var(--yStart)) rotate(0deg) scale(var(--s));opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translate(var(--xEnd),var(--yEnd)) rotate(360deg) scale(var(--sEnd));opacity:0}}
+
+/* Confeti */
+.confetti{position:absolute;inset:0;pointer-events:none;}
+.confetti-piece{position:absolute;width:6px;height:10px;border-radius:2px;opacity:0.9;animation:fall linear infinite;}
+@keyframes fall{0%{transform:translateY(-10vh) rotate(0deg);}100%{transform:translateY(110vh) rotate(360deg);}}
+
+/* Botón reproducir */
+#playAudio{position:absolute;bottom:20px;padding:10px 20px;font-size:18px;border:none;border-radius:8px;background:#ff4d91;color:white;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2);}
+</style>
+</head>
+<body>
+<h1 id="mainTitle"></h1>
+<div class="subtext" id="subText"></div>
+
+<div class="cake">
+  <div class="plate layer"></div>
+  <div class="layer layer1"></div>
+  <div class="layer layer2"></div>
+  <div class="layer icing"></div>
+  <div class="candle"></div>
+  <div class="flame"></div>
+</div>
+
+<div class="hearts" id="heartsArea"></div>
+<div class="confetti" id="confettiArea"></div>
+
+<!-- Audio con botón -->
+<audio id="birthdaySong" loop>
+  <source src="https://drive.google.com/uc?export=download&id=19StuIn_jTYox0axvtxVMlQcIEaxYmWLF" type="audio/mpeg">
+  Tu navegador no soporta audio.
+</audio>
+<button id="playAudio">🎵 Escuchar Canción</button>
+
+<script>
+/* Animación pastel y vela */
+const layers=document.querySelectorAll('.cake .layer');
+const candle=document.querySelector('.cake .candle');
+const flame=document.querySelector('.cake .flame');
+
+layers.forEach((l,i)=>{
+  setTimeout(()=>{
+    l.style.opacity=1;
+    l.style.transform='scale(1)';
+    if(i===layers.length-1){
+      setTimeout(()=>{
+        candle.style.opacity=1;
+        candle.style.transform='scale(1)';
+        flame.style.opacity=1;
+        flame.style.transform='translateX(-50%) scale(1)';
+        typeText();
+      },500);
+    }
+  },i*700+500);
+});
+
+/* Corazones */
+const heartsArea=document.getElementById('heartsArea');
+const colors=["#ff4d91","#ff85c1","#ffb3da","#ff6f61","#ff9a8b"];
+function makeHeart(){
+  const heart=document.createElement('div'); heart.className='heart';
+  const size=20+Math.random()*25; 
+  const color=colors[Math.floor(Math.random()*colors.length)];
+  heart.innerHTML=`<svg viewBox="0 0 32 32" width="${size}" height="${size}" fill="${color}"><path d="M16 29s-12-7.4-12-15c0-4.4 3.6-8 8-8 2.6 0 4.9 1.3 6 3.3 1.1-2 3.4-3.3 6-3.3 4.4 0 8 3.6 8 8 0 7.6-12 15-12 15z"/></svg>`;
+  const side=Math.floor(Math.random()*3);
+  if(side===0){heart.style.setProperty('--xStart',Math.random()*100+'vw');heart.style.setProperty('--yStart','100vh');heart.style.setProperty('--xEnd',Math.random()*100+'vw');heart.style.setProperty('--yEnd','-10vh');}
+  else if(side===1){heart.style.setProperty('--xStart','-10vw');heart.style.setProperty('--yStart',Math.random()*100+'vh');heart.style.setProperty('--xEnd','110vw');heart.style.setProperty('--yEnd',Math.random()*100+'vh');}
+  else{heart.style.setProperty('--xStart','110vw');heart.style.setProperty('--yStart',Math.random()*100+'vh');heart.style.setProperty('--xEnd','-10vw');heart.style.setProperty('--yEnd',Math.random()*100+'vh');}
+  heart.style.setProperty('--s',Math.random()*0.6+0.7); heart.style.setProperty('--sEnd',Math.random()*0.6+0.7);
+  heart.style.animationDuration=(5+Math.random()*5)+'s'; heartsArea.appendChild(heart);
+  setTimeout(()=>heart.remove(),10000);
+}
+setInterval(makeHeart,350);
+
+/* Confeti */
+const confettiArea=document.getElementById('confettiArea');
+const confColors=["#ffd3e8","#ff9ccf","#fff3b0","#ffd1a8","#ffb6c1","#ffc0cb"];
+function makeConfetti(){
+  const c=document.createElement('div'); 
+  c.className='confetti-piece'; 
+  c.style.background=confColors[Math.floor(Math.random()*confColors.length)];
+  c.style.left=Math.random()*100+'vw'; 
+  c.style.top=-10-Math.random()*20+'vh'; 
+  c.style.width=(3+Math.random()*6)+'px'; 
+  c.style.height=(6+Math.random()*14)+'px';
+  c.style.animationDuration=(4+Math.random()*4)+'s'; 
+  confettiArea.appendChild(c);
+  setTimeout(()=>c.remove(),10000);
+}
+setInterval(makeConfetti,250);
+
+/* Texto animado */
+function typeText(){
+  const mainTitle="FELIZ CUMPLEAÑOS AMOR";
+  const subText="Que tu día esté lleno de felicidad, abrazos y risas, te amo mucho 💖";
+  const titleEl=document.getElementById('mainTitle');
+  const subEl=document.getElementById('subText');
+
+  let i=0;
+  titleEl.textContent=''; 
+  subEl.textContent='';   
+
+  function typeTitle(){
+    if(i<mainTitle.length){
+      titleEl.textContent+=mainTitle.charAt(i);
+      i++;
+      setTimeout(typeTitle,120);
+    } else {
+      subEl.style.opacity=1;
+      let j=0;
+      function typeSub(){
+        if(j<subText.length){
+          subEl.textContent+=subText.charAt(j);
+          j++;
+          setTimeout(typeSub,80);
+        }
+      }
+      typeSub();
+    }
+  }
+  typeTitle();
+}
+
+/* Botón reproducir audio */
+const song=document.getElementById("birthdaySong");
+document.getElementById("playAudio").addEventListener('click',()=>{
+  song.play();
+  document.getElementById("playAudio").style.display='none';
+});
+</script>
+</body>
+</html>
